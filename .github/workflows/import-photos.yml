@@ -1,0 +1,31 @@
+name: Importar fotos BF MODS
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-photos.yml'
+      - 'scripts/import-photos.py'
+      - 'scripts/photo-source.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: importar-fotos
+  cancel-in-progress: false
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar e conferir o catálogo de fotos
+        run: python3 scripts/import-photos.py
+      - name: Publicar fotos verificadas
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add photos
+          if ! git diff --cached --quiet; then
+            git commit -m "Publicar 28674 fotos de jogadores do BF MODS"
+            git push origin HEAD:main
+          fi
